@@ -38,9 +38,15 @@ export default async function MateriaPage({ params }: { params: Promise<{ id: st
         </span>
         <h1>{materia.titulo}</h1>
         {materia.imagemUrl && (
-          <div className="relative capa">
-            <Image src={materia.imagemUrl} alt={materia.titulo} fill className="object-cover" sizes="760px" />
-          </div>
+          <Image
+            src={materia.imagemUrl}
+            alt={materia.titulo}
+            width={1200}
+            height={1200}
+            className="capa"
+            style={{ width: "100%", height: "auto" }}
+            sizes="(max-width: 800px) 100vw, 760px"
+          />
         )}
         <div className="corpo">
           {paragrafos.map((p, i) => (
