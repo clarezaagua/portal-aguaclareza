@@ -74,7 +74,9 @@ function CardLight({ m }: { m: Materia }) {
           <Image src={m.imagemUrl} alt="" fill className="object-cover" sizes="360px" />
         </div>
       )}
-      {m.tag && <span className="meta">{m.tag}</span>}
+      {(m.destaque || m.tag) && (
+        <span className="meta">{[m.destaque ? "★ Destaque" : null, m.tag].filter(Boolean).join(" · ")}</span>
+      )}
       <h3>{m.titulo}</h3>
       <p>{m.resumo}</p>
     </>
@@ -128,7 +130,12 @@ export default async function HomePage() {
       data: n,
       data_hora: n.data ? new Date(n.data).getTime() : 0,
     })),
-  ].sort((a, b) => b.data_hora - a.data_hora);
+  ].sort((a, b) => {
+    // Matérias marcadas como destaque no painel vêm primeiro.
+    const destaqueA = a.kind === "propria" && a.data.destaque ? 1 : 0;
+    const destaqueB = b.kind === "propria" && b.data.destaque ? 1 : 0;
+    return destaqueB - destaqueA || b.data_hora - a.data_hora;
+  });
 
   return (
     <>
