@@ -44,6 +44,11 @@ export function MateriaForm({
             rows={10}
             defaultValue={materia?.corpo ?? ""}
           />
+          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            Formatação opcional, uma por linha: <code>## Título da seção</code> (com ★ no título os cards ficam em
+            destaque) · <code>- Nome | 4,7 (103) | Endereço | (67) 99999-9999</code> vira um card, com nota e telefone
+            clicável · <code>&gt; texto</code> vira uma nota no rodapé.
+          </p>
         </div>
 
         <Input

@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { SECOES, labelFor } from "@/lib/constants";
+import { Corpo } from "./Corpo";
 
 export async function generateMetadata({
   params,
@@ -21,17 +23,12 @@ export default async function MateriaPage({ params }: { params: Promise<{ id: st
 
   if (!materia || materia.status !== "PUBLICADO") notFound();
 
-  const paragrafos = (materia.corpo || materia.resumo)
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-
   return (
     <section className="block materia">
       <div className="wrap">
-        <a className="voltar" href="/">
+        <Link className="voltar" href="/">
           ← Voltar para a home
-        </a>
+        </Link>
         <span className="meta">
           {labelFor(SECOES, materia.secao)}
           {materia.tag ? ` · ${materia.tag}` : ""}
@@ -48,11 +45,7 @@ export default async function MateriaPage({ params }: { params: Promise<{ id: st
             sizes="(max-width: 800px) 100vw, 760px"
           />
         )}
-        <div className="corpo">
-          {paragrafos.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+        <Corpo texto={materia.corpo || materia.resumo} />
       </div>
     </section>
   );
