@@ -74,9 +74,7 @@ function CardLight({ m }: { m: Materia }) {
           <Image src={m.imagemUrl} alt="" fill className="object-cover" sizes="360px" />
         </div>
       )}
-      {(m.destaque || m.tag) && (
-        <span className="meta">{[m.destaque ? "★ Destaque" : null, m.tag].filter(Boolean).join(" · ")}</span>
-      )}
+      {m.tag && <span className="meta">{m.tag}</span>}
       <h3>{m.titulo}</h3>
       <p>{m.resumo}</p>
     </>
@@ -115,9 +113,13 @@ export default async function HomePage() {
     getNoticiasExternas(),
   ]);
 
-  const alerta = materias.filter((m) => m.secao === "ALERTA");
-  const cidadePropria = materias.filter((m) => m.secao === "CIDADE");
-  const utilidade = materias.filter((m) => m.secao === "UTILIDADE");
+  // Matérias marcadas como destaque no painel vão para a seção "Em destaque",
+  // logo abaixo da abertura, e saem da seção de origem para não repetir.
+  const destaques = materias.filter((m) => m.destaque);
+  const naoDestaque = materias.filter((m) => !m.destaque);
+  const alerta = naoDestaque.filter((m) => m.secao === "ALERTA");
+  const cidadePropria = naoDestaque.filter((m) => m.secao === "CIDADE");
+  const utilidade = naoDestaque.filter((m) => m.secao === "UTILIDADE");
 
   const cidade: CidadeItem[] = [
     ...cidadePropria.map((m) => ({
@@ -130,12 +132,7 @@ export default async function HomePage() {
       data: n,
       data_hora: n.data ? new Date(n.data).getTime() : 0,
     })),
-  ].sort((a, b) => {
-    // Matérias marcadas como destaque no painel vêm primeiro.
-    const destaqueA = a.kind === "propria" && a.data.destaque ? 1 : 0;
-    const destaqueB = b.kind === "propria" && b.data.destaque ? 1 : 0;
-    return destaqueB - destaqueA || b.data_hora - a.data_hora;
-  });
+  ].sort((a, b) => b.data_hora - a.data_hora);
 
   return (
     <>
@@ -161,6 +158,24 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {destaques.length > 0 && (
+        <section className="block destaques" id="destaques">
+          <div className="wrap">
+            <div className="sec-head">
+              <div>
+                <span className="label">★ Escolha da redação</span>
+                <h2>Em destaque</h2>
+              </div>
+            </div>
+            <div className="cards">
+              {destaques.map((m) => (
+                <CardLight key={m.id} m={m} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Ripple />
 
