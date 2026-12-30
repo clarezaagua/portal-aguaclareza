@@ -142,28 +142,75 @@ export default async function HomePage() {
     })),
   ].sort((a, b) => b.data_hora - a.data_hora);
 
+  // Painel "Agora em Água Clara" da abertura: as 5 publicações mais recentes,
+  // nossas (qualquer seção) e de outros veículos.
+  const ultimas = [
+    ...materias.map((m) => ({
+      chave: m.id,
+      titulo: m.titulo,
+      rotulo: m.secao === "ALERTA" ? "Alerta golpe" : m.secao === "UTILIDADE" ? "Utilidade" : "Cidade",
+      href: cardHref(m),
+      externo: isExterno(m),
+      quando: new Date(m.publicadoEm).getTime(),
+    })),
+    ...noticiasExternas.map((n) => ({
+      chave: n.link,
+      titulo: n.titulo,
+      rotulo: `via ${n.fonte}`,
+      href: n.link,
+      externo: true,
+      quando: n.data ? new Date(n.data).getTime() : 0,
+    })),
+  ]
+    .sort((a, b) => b.quando - a.quando)
+    .slice(0, 5);
+
   return (
     <>
       <section className="hero">
-        <div className="wrap">
-          <span className="eyebrow">Jornalismo de bairro, feito direito</span>
-          <h1>
-            A nossa cidade, com <em>clareza</em>.
-          </h1>
-          <p className="lead">
-            Notícias e utilidade pública para Água Clara e a região. <b>Informação independente e cuidadosa</b>,
-            feita para servir à sua família, todos os dias.
-          </p>
-          <div className="cta-row">
-            <a className="btn btn-wa" href="#">
-              <WhatsAppIcon />
-              Entrar no canal do WhatsApp
-            </a>
-            <a className="btn btn-ig" href="https://instagram.com/agua.clareza" target="_blank" rel="noopener">
-              <InstagramIcon />
-              Seguir no Instagram
-            </a>
+        <div className="wrap hero-grid">
+          <div>
+            <span className="eyebrow">Jornalismo de bairro, feito direito</span>
+            <h1>
+              A nossa cidade, com <em>clareza</em>.
+            </h1>
+            <p className="lead">
+              Notícias e utilidade pública para Água Clara e a região. <b>Informação independente e cuidadosa</b>,
+              feita para servir à sua família, todos os dias.
+            </p>
+            <div className="cta-row">
+              <a className="btn btn-wa" href="#">
+                <WhatsAppIcon />
+                Entrar no canal do WhatsApp
+              </a>
+              <a className="btn btn-ig" href="https://instagram.com/agua.clareza" target="_blank" rel="noopener">
+                <InstagramIcon />
+                Seguir no Instagram
+              </a>
+            </div>
           </div>
+          {ultimas.length > 0 && (
+            <aside className="agora" aria-label="Últimas publicações">
+              <span className="agora-label">Agora em Água Clara</span>
+              <ol>
+                {ultimas.map((u) => (
+                  <li key={u.chave}>
+                    <a href={u.href} {...(u.externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                      <span className="agora-meta">
+                        {u.rotulo}
+                        {u.quando > 0 &&
+                          ` · ${new Date(u.quando).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Campo_Grande" })}`}
+                      </span>
+                      <span className="agora-titulo">{u.titulo}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <a className="agora-mais" href="#cidade">
+                Ver todas as notícias →
+              </a>
+            </aside>
+          )}
         </div>
       </section>
 
