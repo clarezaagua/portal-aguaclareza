@@ -93,9 +93,12 @@ function CardLight({ m }: { m: Materia }) {
 function CardExterna({ n }: { n: NoticiaExterna }) {
   return (
     <a className="card" href={n.link} target="_blank" rel="noopener noreferrer">
-      <span className="meta">via {n.fonte}</span>
+      <span className="meta">
+        via {n.fonte}
+        {n.data ? ` · ${new Date(n.data).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Campo_Grande" })}` : ""}
+      </span>
       <h3>{n.titulo}</h3>
-      <p>{n.resumo}</p>
+      {n.resumo && <p>{n.resumo}</p>}
     </a>
   );
 }
