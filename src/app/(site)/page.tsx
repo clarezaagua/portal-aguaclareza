@@ -50,6 +50,11 @@ function isExterno(m: Materia) {
 function CardAlerta({ m }: { m: Materia }) {
   const inner = (
     <>
+      {m.imagemUrl && (
+        <div className="relative -mx-6 -mt-6 mb-1 overflow-hidden rounded-t-[10px]" style={{ aspectRatio: "16/9" }}>
+          <Image src={m.imagemUrl} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 560px" />
+        </div>
+      )}
       {m.tag && <span className="tag">{m.tag}</span>}
       <h3>{m.titulo}</h3>
       <p>{m.resumo}</p>
